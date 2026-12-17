@@ -1,5 +1,3 @@
-version: '3.9'
- 
 services:
   app:
     # En prod, on utilise l'image depuis Docker Hub
@@ -42,14 +40,14 @@ services:
     restart: unless-stopped
  
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     restart: unless-stopped
  
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.0
     ports:
       - '3000:3000'
     environment:

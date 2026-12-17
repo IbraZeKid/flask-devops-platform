@@ -1,6 +1,4 @@
-# Version de la syntaxe Docker Compose
-version: '3.9'
- 
+
 services:
  
   # ── Application Flask ────────────────────────────────────
@@ -59,7 +57,7 @@ services:
  
   # ── Prometheus — collecte des métriques ──────────────────
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     ports:
       - '9090:9090'     # Interface web Prometheus
     volumes:
@@ -69,7 +67,7 @@ services:
  
   # ── Grafana — visualisation des métriques ────────────────
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.0
     ports:
       - '3000:3000'     # Interface web Grafana
     environment:
