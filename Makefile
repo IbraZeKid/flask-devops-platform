@@ -2,7 +2,7 @@
 # DOIVENT commencer par une TABULATION (pas des espaces).
 # Si tu copies ce fichier, vérifie que c'est bien des tabs.
  
-.PHONY: help dev test build scan push deploy infra-init infra-apply clean logs
+.PHONY: help dev dev-bg test build scan push deploy logs clean
  
 # Valeurs par défaut — modifie selon ton Docker Hub username
 DOCKERHUB_USER ?= $(shell echo ${DOCKERHUB_USERNAME})
@@ -48,16 +48,6 @@ push: ## Pousse l'image sur Docker Hub (nécessite docker login)
 # ── deploy : lance Ansible sur le VPS ──────────────────────
 deploy: ## Configure et déploie sur le VPS via Ansible
 	ansible-playbook -i infra/ansible/inventory.ini infra/ansible/playbook.yml
- 
-# ── Terraform ───────────────────────────────────────────────
-infra-init: ## Initialise Terraform (à faire une seule fois)
-	cd infra/terraform && terraform init
- 
-infra-plan: ## Prévisualise les changements d'infrastructure
-	cd infra/terraform && terraform plan
- 
-infra-apply: ## Applique les changements d'infrastructure
-	cd infra/terraform && terraform apply
  
 # ── logs : affiche les logs des containers ──────────────────
 logs: ## Affiche les logs en temps réel

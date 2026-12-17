@@ -127,7 +127,7 @@ devops-pipeline/
 │   └── nginx.conf             # Reverse proxy
 ├── infra/
 │   ├── terraform/
-│   │   └── main.tf            # Provision VPS Oracle/AWS
+│   │   └── local              # déploiement
 │   └── ansible/
 │       ├── playbook.yml       # Configuration serveur
 │       └── inventory.ini
