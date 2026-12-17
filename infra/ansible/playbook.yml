@@ -6,8 +6,8 @@
   become: yes  # Équivalent de 'sudo' pour toutes les tâches
  
   vars:
-    github_user: 'TON_USERNAME_GITHUB'  # Remplace ici
-    app_dir: '/home/ubuntu/devops-pipeline'
+    github_user: 'IbraZeKid'  # Remplace ici
+    app_dir: '/home/ubuntu/flask-devops-platform'
  
   tasks:
  
@@ -76,7 +76,7 @@
  
     - name: Cloner le repo
       git:
-        repo: 'https://github.com/{{ github_user }}/devops-pipeline.git'
+        repo: 'https://github.com/{{ github_user }}/flask-devops-platform.git'
         dest: '{{ app_dir }}'
         version: main
       become_user: ubuntu

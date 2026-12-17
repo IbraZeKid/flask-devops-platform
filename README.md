@@ -1,6 +1,6 @@
 # 🚀 DevOps Pipeline — Flask App
 
-![CI/CD Pipeline](https://github.com/IbraZeKid/devops-pipeline/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD Pipeline](https://github.com/IbraZeKid/flask-devops-platform/actions/workflows/ci-cd.yml/badge.svg)
 ![Docker Image](https://img.shields.io/docker/v/ibrazekid/flask-devops-app?label=Docker%20Hub&color=0db7ed)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -47,8 +47,8 @@ Stack de production (Docker Compose)
 ```bash
 # Prérequis : Docker Desktop installé
 
-git clone https://github.com/IbraZeKid/devops-pipeline.git
-cd devops-pipeline
+git clone https://github.com/IbraZeKid/flask-devops-platform.git
+cd flask-devops-platform
 
 docker compose up --build
 
@@ -113,7 +113,7 @@ Chaque push sur `main` déclenche automatiquement :
 ---
 
 ## Structure du projet
-devops-pipeline/
+flask-devops-platform/
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml          # Pipeline GitHub Actions
