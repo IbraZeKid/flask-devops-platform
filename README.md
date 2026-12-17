@@ -1,30 +1,46 @@
-# 🚀 DevOps Pipeline — Flask App
+# Flask DevOps Platform
 
 ![CI/CD Pipeline](https://github.com/IbraZeKid/flask-devops-platform/actions/workflows/ci-cd.yml/badge.svg)
 ![Docker Image](https://img.shields.io/docker/v/ibrazekid/flask-devops-app?label=Docker%20Hub&color=0db7ed)
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Pipeline CI/CD complet déployant une application Python Flask via GitHub Actions.
-Du commit au déploiement automatique, avec scan de sécurité et monitoring intégré.
+Plateforme DevOps de bout en bout autour d'une application Python Flask : intégration et livraison continues avec GitHub Actions, scan de vulnérabilités, conteneurisation Docker, Infrastructure as Code (Terraform, Ansible) et observabilité (Prometheus, Grafana).
 
 ---
 
 ## Architecture
-GitHub Push
-│
-▼
-GitHub Actions
-├── 1. Tests (pytest + flake8)        ✅
-├── 2. Scan sécurité (Trivy CVE)      ✅
-├── 3. Build image Docker multi-stage ✅
-└── 4. Push Docker Hub                ✅
-Stack de production (Docker Compose)
-├── Nginx          → Reverse proxy (port 80)
-├── Flask App      → API Python (port 5000, interne)
-├── PostgreSQL     → Base de données
-├── Prometheus     → Collecte des métriques
-└── Grafana        → Dashboard monitoring (port 3000)
+
+### Pipeline CI/CD
+
+```mermaid
+flowchart LR
+    dev([Push ou pull request]) --> test
+    dev --> tf
+
+    subgraph ci["GitHub Actions"]
+        test["Tests et lint<br/>pytest + flake8"]
+        tf["Terraform<br/>fmt + validate"]
+        scan["Scan de vulnérabilités<br/>Trivy"]
+        push["Build et push<br/>image multi-stage"]
+        test --> scan
+        test --> push
+        scan --> push
+    end
+
+    push -->|branche main uniquement| hub[(Docker Hub)]
+```
+
+### Stack applicative (Docker Compose)
+
+```mermaid
+flowchart LR
+    user([Utilisateur]) -->|port 80| nginx["Nginx<br/>reverse proxy"]
+    nginx --> app["Flask<br/>port 5000"]
+    app --> db[("PostgreSQL")]
+    prom["Prometheus"] -->|scrape /metrics| app
+    grafana["Grafana<br/>port 3000"] --> prom
+```
 
 ---
 
@@ -74,13 +90,14 @@ make clean     # Nettoyer l'environnement local
 
 ## Pipeline CI/CD — Fonctionnement
 
-Chaque push sur `main` déclenche automatiquement :
+Chaque push sur `main` ou `develop`, et chaque pull request vers `main`, déclenche :
 
-1. **Tests & Lint** — pytest + flake8 — si un test échoue, le pipeline s'arrête
-2. **Scan sécurité** — Trivy analyse l'image Docker et rapporte les CVE HIGH/CRITICAL
-3. **Build & Push** — Image taguée avec le SHA du commit et poussée sur Docker Hub
-4. **Deploy** *(en cours)* — Déploiement automatique sur VPS via SSH
+1. **Tests et lint** : pytest et flake8. Si un test échoue, le pipeline s'arrête.
+2. **Terraform** : `fmt -check` et `validate`, en parallèle des tests.
+3. **Scan de vulnérabilités** : Trivy analyse l'image Docker (sévérités MEDIUM à CRITICAL, rapport non bloquant pour l'instant).
+4. **Build et push** : sur `main` uniquement, l'image est taguée avec le SHA du commit et poussée sur Docker Hub.
 
+Le déploiement automatique sur un serveur est prévu dans une prochaine phase.
 ---
 
 ## État du projet
@@ -91,7 +108,9 @@ Chaque push sur `main` déclenche automatiquement :
 - [x] Dockerfile multi-stage (image prod légère)
 - [x] Docker Compose complet (Flask + Nginx + PostgreSQL + Prometheus + Grafana)
 - [x] Pipeline GitHub Actions (tests + scan Trivy + build + push Docker Hub)
-- [x] Infrastructure as Code (Terraform + Ansible — prêt à déployer)
+- [x] Terraform : déploiement local avec le provider Docker (validation des variables, `lifecycle`)
+- [x] Contrôle du code Terraform dans la CI (`fmt` + `validate`)
+- [ ] Ansible : playbook de configuration d'un serveur (rédigé, en attente d'une cible)
 - [x] Makefile pour unifier les commandes
 
 ### 🔄 Phase 2 — Kubernetes (à venir)
@@ -101,49 +120,55 @@ Chaque push sur `main` déclenche automatiquement :
 - [ ] Déploiement sur cluster (kind local ou EKS Free Tier)
 - [ ] Pipeline GitOps avec ArgoCD
 
-### 📋 Phase 3 — Cloud AWS avec Terraform (à venir)
-- [ ] VPC, subnets publics/privés
-- [ ] EC2 + Auto Scaling Group
+### Phase 3 : cloud AWS avec Terraform (à venir)
+- [ ] VPC avec sous-réseaux publics et privés
+- [ ] EC2 et Auto Scaling Group
 - [ ] RDS PostgreSQL managé
 - [ ] Application Load Balancer
-- [ ] State Terraform distant (S3 + DynamoDB lock)
-- [ ] Workspaces Terraform (dev / prod)
-- [ ] Certification AWS Solutions Architect Associate
+- [ ] State Terraform distant sur S3 avec verrouillage natif (`use_lockfile`)
+- [ ] Environnements dev et prod isolés (un state et des droits par environnement)
 
 ---
 
 ## Structure du projet
+
+```text
 flask-devops-platform/
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yml          # Pipeline GitHub Actions
+│       └── ci-cd.yml            # Pipeline GitHub Actions
 ├── app/
-│   ├── main.py                # Application Flask
+│   ├── main.py                  # Application Flask
 │   ├── requirements.txt
 │   └── tests/
-│       └── test_main.py       # Tests pytest
+│       └── test_main.py         # Tests pytest
 ├── docker/
-│   ├── Dockerfile             # Multi-stage build
-│   └── nginx.conf             # Reverse proxy
+│   ├── Dockerfile               # Build multi-stage
+│   └── nginx.conf               # Reverse proxy
 ├── infra/
 │   ├── terraform/
-│   │   └── local              # déploiement
+│   │   └── local/               # Déploiement local (provider Docker)
+│   │       ├── main.tf
+│   │       ├── variables.tf     # Variables avec validation
+│   │       ├── outputs.tf
+│   │       └── .terraform.lock.hcl
 │   └── ansible/
-│       ├── playbook.yml       # Configuration serveur
+│       ├── playbook.yml         # Configuration d'un serveur
 │       └── inventory.ini
 ├── monitoring/
-│   └── prometheus.yml         # Config scraping métriques
-├── docker-compose.yml         # Stack locale dev
-├── docker-compose.prod.yml    # Stack production
-└── Makefile                   # Commandes unifiées
-
----
+│   └── prometheus.yml           # Collecte des métriques
+├── docker-compose.yml           # Stack de développement
+├── docker-compose.prod.yml      # Stack de production
+├── Makefile                     # Commandes unifiées
+├── .gitattributes               # Fins de ligne LF
+└── .gitignore
+```
 
 ## Auteur
 
 **Ibrahim Amadou DICKO**
-Alternant DevOps/Cloud — Recherche alternance à partir d'octobre 2026
-Rythme : 3 semaines entreprise / 1 semaine école
+Alternant DevOps/Cloud dans une fintech · Master Expert Réseaux, Infrastructure et Sécurité (IMIE Paris)
+Disponible en CDI à partir de septembre 2027
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-ia--dicko-0077B5?logo=linkedin)](https://www.linkedin.com/in/ia-dicko/)
 [![Email](https://img.shields.io/badge/Email-ibrahimdicko006%40gmail.com-D14836?logo=gmail)](mailto:ibrahimdicko006@gmail.com)
