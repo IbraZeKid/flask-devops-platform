@@ -58,7 +58,33 @@ jobs:
         flake8 app/ --max-line-length=120 --exclude=app/tests/
         # Si une ligne est > 120 caractères ou qu'il y a des erreurs
         # de style, cette étape échoue → le pipeline s'arrête.
+ # ════════════════════════════════════════════════════
+  # JOB : Vérification du code Terraform
+  # Format + validation, sans backend ni identifiants
+  # ════════════════════════════════════════════════════
+  terraform:
+    name: Terraform fmt & validate
+    runs-on: ubuntu-latest
 
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+      with:
+        terraform_version: 1.17.3
+
+    - name: Vérifier le format
+      working-directory: infra/terraform
+      run: terraform fmt -check -recursive
+
+    - name: Initialiser sans backend
+      working-directory: infra/terraform/local
+      run: terraform init -backend=false
+
+    - name: Valider la configuration
+      working-directory: infra/terraform/local
+      run: terraform validate
   # ════════════════════════════════════════════════════
   # JOB 2 : Scan de sécurité de l'image Docker
   # Cherche des failles de sécurité connues (CVE)
@@ -79,7 +105,7 @@ jobs:
 
     # Trivy est un scanner de vulnérabilités open-source par Aqua Security
     - name: Scanner avec Trivy
-      uses: aquasecurity/trivy-action@master
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
       with:
         image-ref: 'scan-target:latest'
         format: 'table' # Affichage en tableau lisible
@@ -126,44 +152,4 @@ jobs:
           ${{ env.IMAGE_NAME }}:${{ github.sha }}
         # github.sha = l'identifiant unique du commit (40 caractères hex)
         # Exemple : ibrahimdicko/flask-devops-app:a3f8b2c1...
-        # Utile pour savoir exactement quel commit est en prod
-
-        # ════════════════════════════════════════════════════
-        # JOB 4 : Déploiement automatique sur le VPS
-        # Se connecte en SSH et met à jour l'app
-        # ════════════════════════════════════════════════════
-        #deploy:
-        #name: Deploy en production
-        #runs-on: ubuntu-latest
-        #needs: build-and-push
-        #if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
-        #steps:
-        #- uses: actions/checkout@v4
-
-        #- name: Déployer via SSH
-        # uses: appleboy/ssh-action@v1.0.0
-        #with:
-        # host: ${{ secrets.VPS_HOST }}
-        #username: ${{ secrets.VPS_USER }}
-        #key: ${{ secrets.VPS_SSH_KEY }}
-        # Ce script s'exécute sur ton serveur :
-        #script: |
-        # Aller dans le dossier du projet
-        # cd ~/devops-pipeline
-
-        # Récupérer le dernier code
-        #git pull origin main
-
-        # Passer le SHA du commit pour tagger l'image
-        #export IMAGE_TAG=${{ github.sha }}
-
-        # Télécharger la nouvelle image depuis Docker Hub
-        #docker compose -f docker-compose.prod.yml pull
-
-        # Redémarrer les services avec la nouvelle image
-        # --remove-orphans = supprime les vieux containers
-        #docker compose -f docker-compose.prod.yml up -d --remove-orphans
-
-        # Nettoyer les vieilles images pour libérer l'espace disque
-        #docker system prune -f
+        # Utile pour savoir exactement quel commit est en prod        
