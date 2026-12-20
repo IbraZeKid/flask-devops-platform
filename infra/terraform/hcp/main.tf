@@ -17,6 +17,7 @@ variable "environment" {
 
 resource "random_pet" "bello" {
   prefix = var.environment
+  length = 3
 }
 
 output "nom" {
