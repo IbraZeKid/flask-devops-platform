@@ -20,6 +20,13 @@ resource "random_pet" "bello" {
   length = 3
 }
 
+variable "owner" {
+  type = string
+}
+
 output "nom" {
   value = random_pet.bello.id
+}
+output "owner" {
+  value = var.owner
 }

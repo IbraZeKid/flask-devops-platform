@@ -63,8 +63,11 @@ jobs:
   # Format + validation, sans backend ni identifiants
   # ════════════════════════════════════════════════════
   terraform:
-    name: Terraform fmt & validate
+    name: Terraform (${{ matrix.dir }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [local, hcp]
 
     steps:
     - uses: actions/checkout@v4
@@ -75,15 +78,15 @@ jobs:
         terraform_version: 1.17.3
 
     - name: Vérifier le format
-      working-directory: infra/terraform
-      run: terraform fmt -check -recursive
+      working-directory: infra/terraform/${{ matrix.dir }}
+      run: terraform fmt -check
 
     - name: Initialiser sans backend
-      working-directory: infra/terraform/local
+      working-directory: infra/terraform/${{ matrix.dir }}
       run: terraform init -backend=false
 
     - name: Valider la configuration
-      working-directory: infra/terraform/local
+      working-directory: infra/terraform/${{ matrix.dir }}
       run: terraform validate
   # ════════════════════════════════════════════════════
   # JOB 2 : Scan de sécurité de l'image Docker
