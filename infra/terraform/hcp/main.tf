@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     random = {
-      source  = "hashicorp/random"  
+      source  = "hashicorp/random"
       version = "~> 3.6"
     }
   }
@@ -12,7 +12,7 @@ provider "random" {}
 
 variable "environment" {
   description = "Nom de l'environnement, utilisé comme préfixe"
-  type = string
+  type        = string
 }
 
 resource "random_pet" "bello" {
