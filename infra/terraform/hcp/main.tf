@@ -1,7 +1,8 @@
 terraform {
   required_providers {
     random = {
-        version = ">= 3.6.0"
+      source  = "hashicorp/random"  
+      version = "~> 3.6"
     }
   }
   required_version = ">= 1.14.0"
@@ -10,6 +11,7 @@ terraform {
 provider "random" {}
 
 variable "environment" {
+  description = "Nom de l'environnement, utilisé comme préfixe"
   type = string
 }
 
